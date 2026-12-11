@@ -76,12 +76,14 @@ const fmt=v=>(Math.round(v)||0).toLocaleString('zh-TW');
 const pmt=(P,r,n)=>r===0?P/n:P*r/(1-(1+r)**-n);
 const pv=(m,r,n)=>r===0?m*n:m*(1-(1+r)**-n)/r;
 function calc(){
-  const P=parseFloat($('amt').value.replace(/,/g,'')),c=parseFloat($('cr').value),r=parseFloat($('rr').value),n=parseInt($('n').value,10);
+  const num=k=>{const t=$(k).value.replace(/[０-９．]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).replace(/[,\s，]/g,'');return t===''?0:(/^\d*\.?\d*$/.test(t)&&t!=='.'?parseFloat(t):NaN)};
+  const P=num('amt'),c=num('cr'),r=num('rr'),n=num('n');
+  if(!Number.isInteger(n)&&n===n){$('err').textContent='攤還期數請輸入整數';['pm','sub','net','tot'].forEach(k=>$(k).textContent='—');return}
   if(!(P>=0)||!(c>=0)||!(r>=0)||!(n>=0)){$('err').textContent='請輸入正確的數字';['pm','sub','net','tot'].forEach(k=>$(k).textContent='—');return}
   if(P===0||n===0){$('err').textContent='';['pm','sub','net','tot'].forEach(k=>$(k).textContent='0');return}
   $('err').textContent='';
   const m=pmt(P,c/1200,n);
-  let s=P-pv(m,r/1200,n);s=Math.round(s/10)*10;
+  let s=Math.max(0,P-pv(m,r/1200,n));s=Math.round(s/10)*10;
   $('pm').textContent=fmt(m);
   $('sub').textContent=fmt(s);
   $('net').textContent=fmt(P-s);
