@@ -37,10 +37,10 @@ ul{padding-left:22px;color:var(--sub);margin:0}li{margin:8px 0}
 <div class="wrap">
 <h1 style="text-align:center;font-size:24px;margin:20px 0 0">車貸試算</h1>
 <h2>試算條件</h2>
-<label for="amt">申貸金額(元)</label><input class="pill" id="amt" inputmode="numeric" value="100000">
-<label for="cr">客戶利率(%)</label><input class="pill" id="cr" inputmode="decimal" value="0">
-<label for="rr">實質利率(%)</label><input class="pill" id="rr" inputmode="decimal" value="6">
-<label for="n">攤還期數(月)</label><input class="pill" id="n" inputmode="numeric" value="24">
+<label for="amt">申貸金額(元)</label><input class="pill" onfocus="this.select()" id="amt" inputmode="numeric" value="0">
+<label for="cr">客戶利率(%)</label><input class="pill" onfocus="this.select()" id="cr" inputmode="decimal" value="0">
+<label for="rr">實質利率(%)</label><input class="pill" onfocus="this.select()" id="rr" inputmode="decimal" value="0">
+<label for="n">攤還期數(月)</label><input class="pill" onfocus="this.select()" id="n" inputmode="numeric" value="0">
 <div class="err" id="err"></div>
 
 <div class="card">
@@ -71,7 +71,8 @@ const pmt=(P,r,n)=>r===0?P/n:P*r/(1-(1+r)**-n);
 const pv=(m,r,n)=>r===0?m*n:m*(1-(1+r)**-n)/r;
 function calc(){
   const P=parseFloat($('amt').value.replace(/,/g,'')),c=parseFloat($('cr').value),r=parseFloat($('rr').value),n=parseInt($('n').value,10);
-  if(!(P>0)||!(c>=0)||!(r>=0)||!(n>0)){$('err').textContent='請輸入正確的數字';['pm','sub','net','tot'].forEach(k=>$(k).textContent='—');return}
+  if(!(P>=0)||!(c>=0)||!(r>=0)||!(n>=0)){$('err').textContent='請輸入正確的數字';['pm','sub','net','tot'].forEach(k=>$(k).textContent='—');return}
+  if(P===0||n===0){$('err').textContent='';['pm','sub','net','tot'].forEach(k=>$(k).textContent='0');return}
   $('err').textContent='';
   const m=pmt(P,c/1200,n);
   let s=P-pv(m,r/1200,n);s=Math.round(s/10)*10;
@@ -79,12 +80,10 @@ function calc(){
   $('sub').textContent=fmt(s);
   $('net').textContent=fmt(P-s);
   $('tot').textContent=fmt(m*n);
-  try{localStorage.setItem('loanCalc',JSON.stringify(ids.map(k=>$(k).value)))}catch(e){}
 }
-try{const v=JSON.parse(localStorage.getItem('loanCalc'));if(Array.isArray(v))ids.forEach((k,i)=>{if(v[i]!=null)$(k).value=v[i]})}catch(e){}
 $('go').addEventListener('click',calc);
 ids.forEach(k=>$(k).addEventListener('input',calc));
-$('clr').addEventListener('click',()=>{ids.forEach(k=>$(k).value='');['pm','sub','net','tot'].forEach(k=>$(k).textContent='—');$('err').textContent='';try{localStorage.removeItem('loanCalc')}catch(e){}});
+$('clr').addEventListener('click',()=>{ids.forEach(k=>$(k).value='0');calc()});
 calc();
 }
 </script>
