@@ -72,7 +72,7 @@ ul{padding-left:22px;color:var(--sub);margin:0}li{margin:8px 0}
 {
 const $=id=>document.getElementById(id);
 const ids=['amt','cr','rr','n'];
-const fmt=v=>Math.round(v).toLocaleString('zh-TW');
+const fmt=v=>(Math.round(v)||0).toLocaleString('zh-TW');
 const pmt=(P,r,n)=>r===0?P/n:P*r/(1-(1+r)**-n);
 const pv=(m,r,n)=>r===0?m*n:m*(1-(1+r)**-n)/r;
 function calc(){
